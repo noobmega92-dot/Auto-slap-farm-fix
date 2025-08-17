@@ -1,0 +1,41 @@
+-- Slap Battles Auto Slap Farm with Toggle
+-- Press "Z" to toggle ON/OFF
+
+local player = game.Players.LocalPlayer
+local farming = false -- start OFF by default
+local keybind = Enum.KeyCode.Z -- change this if you want another key
+
+-- Toggle function
+game:GetService("UserInputService").InputBegan:Connect(function(input, gpe)
+    if not gpe and input.KeyCode == keybind then
+        farming = not farming
+        warn("Slap Farm:", farming and "ON" or "OFF")
+    end
+end)
+
+-- Farming loop
+task.spawn(function()
+    while task.wait(1) do
+        if farming then
+            for _, target in pairs(game.Players:GetPlayers()) do
+                if target ~= player and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+                    -- Teleport near target
+                    local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        hrp.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0,0,-3)
+                    end
+
+                    -- Try to slap
+                    local tool = player.Character and player.Character:FindFirstChildWhichIsA("Tool")
+                    if tool then
+                        for _, v in pairs(tool:GetChildren()) do
+                            if v:IsA("RemoteEvent") then
+                                v:FireServer()
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
